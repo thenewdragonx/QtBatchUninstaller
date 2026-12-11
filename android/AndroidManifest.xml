@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.labft.batch" android:versionCode="9" android:versionName="0.9.0">
+ <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+ <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
+ <application android:name="org.qtproject.qt.android.bindings.QtApplication" android:label="QtBatchUninstaller" android:allowBackup="false" android:icon="@drawable/batch_icon">
+ <activity android:name="org.labft.batch.BatchActivity" android:exported="true" android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density" android:launchMode="singleTop">
+ <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+ <meta-data android:name="android.app.lib_name" android:value="-- %%INSERT_APP_LIB_NAME%% --"/>
+ </activity></application>
+</manifest>
