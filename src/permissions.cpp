@@ -25,7 +25,7 @@ bool preparePermissions(QWidget* parent){
  auto state=readPermissions();
  if(state.needsIntro()){
   if(QMessageBox::question(parent,QObject::tr("Первый запуск"),
-   QObject::tr("Программа получает список установленных приложений. Для удаления Android будет запрашивать подтверждение. Доступ к личным файлам не нужен. В этой версии можно удалять по одному приложению. Продолжить?"),
+   QObject::tr("Программа получает список установленных приложений. Для удаления Android будет запрашивать подтверждение. Доступ к личным файлам не нужен. Для каждого выбранного приложения потребуется отдельное подтверждение. Продолжить?"),
    QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes) return false;
   QSettings settings; settings.setValue("permissions/accepted",true); settings.sync();
   state=readPermissions();

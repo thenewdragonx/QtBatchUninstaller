@@ -120,7 +120,7 @@ void MainWindow::reload(){
   if(first && settings.value("batch/pending",false).toBool()){
 #ifdef Q_OS_ANDROID
    auto context=QNativeInterface::QAndroidApplication::context();
-   blocked=!context.isValid() || context.callMethod<jboolean>("hasPendingRemoval","()Z");
+   blocked=!context.isValid() || context.callMethod<jboolean>("hasPendingRemoval");
 #endif
    settings.setValue("batch/pending",blocked); settings.sync();
    QMessageBox::information(this,tr("Восстановление"),tr("Предыдущая очередь была прервана. Список проверен заново. Оставшиеся приложения отмечены; проверьте выбор перед новым запуском."));
@@ -153,14 +153,14 @@ void MainWindow::dispatch(){
  auto context=QNativeInterface::QAndroidApplication::context();
  if(!context.isValid()){blocked=true;stopRequested=true;finishRemoval(3);return;}
  auto package=QJniObject::fromString(QString::fromStdString(*queue.current()));
- context.callMethod<void>("requestRemoval","(Ljava/lang/String;)V",package.object<jstring>());
+ context.callMethod<void>("requestRemoval",package.object<jstring>());
 #endif
  QTimer::singleShot(180,this,&MainWindow::next);
 }
 void MainWindow::next(){
 #ifdef Q_OS_ANDROID
  auto context=QNativeInterface::QAndroidApplication::context();
- int code=context.isValid()?context.callMethod<jint>("result","()I"):3;
+ int code=context.isValid()?context.callMethod<jint>("result"):3;
  if(code==0){
   if(elapsed.elapsed()>=300000){blocked=true;stopRequested=true;finishRemoval(3);return;}
   QTimer::singleShot(300,this,&MainWindow::next);return;
