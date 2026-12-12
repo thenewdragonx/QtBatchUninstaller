@@ -30,6 +30,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - arch: android_arm64_v8a
@@ -41,6 +42,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-qt-6.11.3-${{ runner.os }}-${{ matrix.arch }}
+          restore-keys: gradle-qt-6.11.3-${{ runner.os }}-
       - uses: jurplel/install-qt-action@v4
         with:
           version: '6.11.3'
@@ -50,9 +58,28 @@ jobs:
         shell: bash
         run: |
           bash "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-          cmake --build build --parallel 2
-          cmake --build build --target apk
-          cmake --build build --target aab
+          cmake --build build --target QtBatchUninstaller --parallel 2
+          # Retry only transient repository throttling; preserve all other errors.
+          package() {
+            local target="$1" log="build/${1}.log" rc
+            for delay in 0 30 90; do
+              sleep "$delay"
+              if cmake --build build --target "$target" >"$log" 2>&1; then cat "$log"; return 0; else rc=$?; fi
+              cat "$log"
+              if grep -q 'res/drawable/1:.*file name must end' "$log" && [ -f build/android-build/res/drawable/1 ]; then
+                # Remove only the invalid generated resource reported by Gradle.
+                rm -- build/android-build/res/drawable/1
+                if (cd build/android-build && bash ./gradlew assembleRelease bundleRelease); then
+                  return 0
+                fi
+                return "$rc"
+              fi
+              grep -Eq 'status code 429|Too Many Requests' "$log" || return "$rc"
+            done
+            return "$rc"
+          }
+          package apk
+          package aab
       - uses: actions/upload-artifact@v4
         with:
           name: QtBatchUninstaller-${{ matrix.arch }}
